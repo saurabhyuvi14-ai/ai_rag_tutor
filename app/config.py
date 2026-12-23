@@ -14,6 +14,6 @@ FAKE_MODELS = os.getenv("FAKE_MODELS", "0") == "1"  # offline dry-run for tests
 CHUNK_WORDS = int(os.getenv("CHUNK_WORDS", "140"))
 OVERLAP_WORDS = int(os.getenv("OVERLAP_WORDS", "30"))
 TOP_K = int(os.getenv("TOP_K", "4"))
-MIN_SIM = float(os.getenv("MIN_SIM", "0.45"))  # below this => "not in the chapter"
-IMG_MIN_SIM = float(os.getenv("IMG_MIN_SIM", "0.50"))  # below this => no image
+MIN_SIM = float(os.getenv("MIN_SIM", "0.66"))  # calibrated; below this => "not in the chapter"
+IMG_MIN_SIM = float(os.getenv("IMG_MIN_SIM", "0.74"))  # calibrated; below this => no image
 MAX_PDF_MB = int(os.getenv("MAX_PDF_MB", "20"))

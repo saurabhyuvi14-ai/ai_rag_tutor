@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Tutor</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; height: 100dvh; margin: 0 auto; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; color: #1c2733; background: #f5f7f9; }
+    h1 { font-size: 1.4rem; margin: 0; }
+    form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    #log { flex: 1; overflow-y: auto; background: #fff; border: 1px solid #d5dce3; border-radius: 8px; padding: 1rem; }
+    .msg { padding: .6rem .8rem; margin-bottom: .75rem; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .user { background: #1d5fa8; color: #fff; margin-left: 20%; }
+    .bot { background: #eef2f6; margin-right: 10%; }
+    .bot img { display: block; max-width: 100%; max-height: 300px; margin-top: .6rem; border-radius: 6px; }
+    small { display: block; color: #52606d; margin-top: .3rem; }
+    .err { color: #b00020; }
+    #q { flex: 1; min-width: 0; padding: .6rem; font: inherit; border: 1px solid #aab6c2; border-radius: 6px; }
+    button { padding: .6rem 1rem; font: inherit; border: 0; border-radius: 6px; background: #1d5fa8; color: #fff; cursor: pointer; }
+    button:disabled { background: #a5b1bd; cursor: default; }
+  </style>
+</head>
+<body>
+  <h1>AI Tutor</h1>
+  <form id="uploadForm">
+    <input type="file" id="file" accept="application/pdf" aria-label="Chapter PDF">
+    <button id="up">Upload</button>
+    <span id="status" role="status">Upload a chapter PDF to start.</span>
+  </form>
+  <div id="log" aria-live="polite"></div>
+  <form id="chatForm">
+    <input id="q" maxlength="500" placeholder="Ask a question about the chapter" aria-label="Question" autocomplete="off" disabled>
+    <button id="go" disabled>Send</button>
+  </form>
+<script>
+const $ = id => document.getElementById(id);
+let topic = null;
+
+// textContent never parses HTML, so untrusted model output cannot inject scripts (XSS).
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  e.className = cls;
+  e.textContent = text;
+  return e;
+}
+function add(cls, text) {
+  const d = $('log').appendChild(el('div', 'msg ' + cls, text));
+  d.scrollIntoView();
+  return d;
+}
+function status(text, isError) {
+  $('status').textContent = text;
+  $('status').className = isError ? 'err' : '';
+}
+function setChat(on) { $('q').disabled = $('go').disabled = !on; }
+
+async function api(url, options) {
+  const r = await fetch(url, options);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(Array.isArray(j.detail) ? j.detail[0].msg : j.detail || 'Server error ' + r.status);
+  return j;
+}
+
+$('uploadForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const file = $('file').files[0];
+  if (!file) return status('Choose a PDF first', true);
+  const body = new FormData();
+  body.append('file', file);
+  $('up').disabled = true; setChat(false);
+  status('Processing the chapter...');
+  try {
+    const j = await api('/upload', { method: 'POST', body });
+    topic = j.topicId;
+    $('log').replaceChildren();
+    status(`Ready: ${j.pages} pages of text, ${j.chunks} chunks`);
+  } catch (e) { status(e.message, true); }
+  $('up').disabled = false; setChat(topic !== null);
+};
+
+$('chatForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const question = $('q').value.trim();
+  if (!question || !topic) return;
+  $('q').value = ''; setChat(false);
+  add('user', question);
+  const box = add('bot', 'Thinking...');
+  try {
+    const j = await api('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topicId: topic, question })
+    });
+    box.textContent = j.answer;
+    if (j.image) {
+      const img = el('img', '', '');
+      img.alt = j.image.title;
+      img.onload = () => box.scrollIntoView({ block: 'nearest' });
+      img.src = j.image.url;
+      box.append(img, el('small', '', j.image.title));
+    }
+    if (j.sources.length) {
+      const s = j.sources[0];
+      box.append(el('small', '', `Best source: p. ${s.pages.join(', ')} | ${s.section}`));
+    }
+  } catch (e) {
+    box.textContent = e.message;
+    box.classList.add('err');
+  }
+  setChat(true); $('q').focus();
+};
+</script>
+</body>
+</html>

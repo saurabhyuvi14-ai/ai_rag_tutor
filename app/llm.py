@@ -60,7 +60,7 @@ def chat(system: str, user: str) -> str:
     body = {
         "model": C.CHAT_MODEL,
         "stream": False,
-        "options": {"temperature": 0.2, "num_ctx": 4096},
+        "options": {"temperature": 0.2, "seed": 42, "num_ctx": 4096},
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": user},

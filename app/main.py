@@ -77,7 +77,12 @@ def upload(file: UploadFile = File(...)):
     vectors = llm.embed_docs([c["text"] for c in chunks])
     topic_id = uuid.uuid4().hex[:12]  # new id per upload, so topics never mix
     store.save(topic_id, chunks, vectors)
-    return {"topicId": topic_id, "pages": len(pages), "chunks": len(chunks)}
+    return {
+        "topicId": topic_id,
+        "pages": len(pages),
+        "chunks": len(chunks),
+        "sections": list(dict.fromkeys(c["section"] for c in chunks)),  # unique, in order
+    }
 
 
 class ChatIn(BaseModel):

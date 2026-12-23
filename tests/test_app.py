@@ -68,6 +68,12 @@ def test_upload_errors(monkeypatch):
     assert post_pdf(PDF.read_bytes()).status_code == 413
 
 
+def test_upload_returns_chapter_outline():
+    sections = post_pdf(PDF.read_bytes()).json()["sections"]
+    assert "11.1 Production of Sound" in sections
+    assert len(sections) == len(set(sections))
+
+
 def test_same_pdf_twice_gets_new_topic(topic):
     assert post_pdf(PDF.read_bytes()).json()["topicId"] != topic
 

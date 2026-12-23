@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+.DS_Store
+# per-topic vectors created by /upload (data/images.json and data/Sound.pdf are kept)
+data/*/

@@ -1,5 +1,6 @@
 """Per-topic persistence: data/<topicId>/{chunks.json, vectors.npy}"""
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -31,3 +32,8 @@ def load(topic_id: str):
         chunks = json.loads((d / "chunks.json").read_text(encoding="utf-8"))
         _cache[topic_id] = (chunks, np.load(d / "vectors.npy"))
     return _cache[topic_id]
+
+
+def delete(topic_id: str) -> None:
+    shutil.rmtree(topic_dir(topic_id))
+    _cache.pop(topic_id, None)

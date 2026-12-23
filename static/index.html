@@ -7,49 +7,28 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <aside id="sidebar">
+  <header>
     <h1>AI Tutor</h1>
-
-    <form id="uploadForm">
-      <input type="file" id="file" accept="application/pdf">
-      <label id="drop" for="file">
-        <strong id="fileName">Choose a chapter PDF</strong>
-        <span id="status" role="status">or drop it here</span>
-      </label>
-    </form>
-
-    <nav id="outline" hidden>
-      <h2>Topics</h2>
-      <ol id="topics"></ol>
-    </nav>
-
-    <section id="gallery" hidden>
-      <h2>Diagrams</h2>
-      <div id="thumbs"></div>
-    </section>
-  </aside>
-
-  <main>
-    <div id="log" aria-live="polite">
-      <div id="welcome">
-        <h2 id="welcomeTitle">Study a chapter by asking about it</h2>
-        <p id="welcomeText">Add a PDF to begin. Every answer comes from that chapter and shows the page it was found on.</p>
-      </div>
+    <div id="fileBar">
+      <input type="file" id="file" accept="application/pdf" hidden>
+      <button id="choose">Choose file</button>
+      <button id="remove" class="plain" hidden>Remove file</button>
+      <span id="status" role="status">No file chosen</span>
     </div>
-    <form id="chatForm">
-      <input id="q" maxlength="500" placeholder="Add a chapter first" aria-label="Your question" autocomplete="off" disabled>
-      <button id="go" disabled>Ask</button>
-    </form>
-  </main>
+  </header>
+
+  <div id="log" aria-live="polite"></div>
+
+  <form id="chatForm" hidden>
+    <input id="q" maxlength="500" placeholder="Ask a question about this chapter" aria-label="Your question" autocomplete="off">
+    <button id="go">Ask</button>
+  </form>
 
   <dialog id="viewer" aria-labelledby="viewerTitle">
     <img id="viewerImg" alt="">
     <h2 id="viewerTitle"></h2>
     <p id="viewerText"></p>
-    <div class="row">
-      <button id="viewerAsk">Explain this diagram</button>
-      <button id="viewerClose" class="plain">Close</button>
-    </div>
+    <button id="viewerClose">Close</button>
   </dialog>
 
   <script src="/static/app.js"></script>
